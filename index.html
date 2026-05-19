@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSI Première — Algorithmique : Tris, Recherche & Preuve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a6eff;
+    --blue-light: #e8f0ff;
+    --blue-mid: #c0d4ff;
+    --blue-dark: #0d3fa6;
+    --green: #1bbf7a;
+    --green-light: #e4f9ef;
+    --green-mid: #a3e9cb;
+    --green-dark: #0d7a4e;
+    --orange: #f76b1c;
+    --orange-light: #fff0e6;
+    --orange-mid: #ffc49a;
+    --orange-dark: #b84300;
+    --purple: #7c3aed;
+    --purple-light: #f0ebff;
+    --purple-mid: #c4a8ff;
+    --ink: #0f1623;
+    --ink-soft: #3a4660;
+    --ink-muted: #6b7a99;
+    --paper: #f7f8fc;
+    --white: #ffffff;
+    --rule: #dde3f0;
+    --shadow-sm: 0 2px 8px rgba(15,22,35,0.07);
+    --shadow-md: 0 4px 24px rgba(15,22,35,0.10);
+    --shadow-lg: 0 8px 40px rgba(15,22,35,0.13);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --code-bg: #12192b;
+    --code-text: #cdd9f7;
+    --code-kw: #82b4ff;
+    --code-fn: #63e6be;
+    --code-str: #ffa94d;
+    --code-num: #f783ac;
+    --code-cmt: #6b7a99;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── HERO HEADER ── */
+  .hero {
+    background: var(--ink);
+    color: var(--white);
+    padding: 48px 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 85% 20%, rgba(26,110,255,0.28) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(124,58,237,0.18) 0%, transparent 60%);
+  }
+  .hero-inner { position: relative; max-width: 960px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--blue); }
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    max-width: 560px;
+    margin-bottom: 28px;
+  }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-weight: 700;
+  }
+  .tag-blue { background: rgba(26,110,255,.25); color: #82b4ff; }
+  .tag-green { background: rgba(27,191,122,.22); color: #63e6be; }
+  .tag-orange { background: rgba(247,107,28,.22); color: #ffa94d; }
+  .tag-purple { background: rgba(124,58,237,.22); color: #c4a8ff; }
+
+  .warn-banner {
+    background: linear-gradient(135deg, #fffbeb, #fff7e0);
+    border: 1.5px solid #f5c842;
+    border-left: 5px solid #f5c842;
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    margin: 24px 0 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: #7a5c00;
+  }
+  .warn-banner .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .warn-banner strong { color: #5a4000; display: block; margin-bottom: 2px; }
+
+  /* ── NAV ── */
+  .nav-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 48px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-link {
+    font-family: 'Syne', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink-muted);
+    padding: 14px 18px;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+  .nav-link:hover { color: var(--ink); }
+  .nav-link.blue:hover { border-color: var(--blue); color: var(--blue); }
+  .nav-link.green:hover { border-color: var(--green); color: var(--green); }
+  .nav-link.orange:hover { border-color: var(--orange); color: var(--orange); }
+  .nav-link.purple:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 40px 48px 64px; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 56px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .num-blue { background: var(--blue); color: #fff; }
+  .num-green { background: var(--green); color: #fff; }
+  .num-orange { background: var(--orange); color: #fff; }
+  .num-purple { background: var(--purple); color: #fff; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    flex: 1;
+  }
+  .section-icon { font-size: 1.6rem; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-sm);
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card.blue { border-left: 4px solid var(--blue); }
+  .card.green { border-left: 4px solid var(--green); }
+  .card.orange { border-left: 4px solid var(--orange); }
+  .card.purple { border-left: 4px solid var(--purple); }
+
+  /* ── ANALOGY BOX ── */
+  .analogy {
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 14px 0;
+  }
+  .analogy-blue { background: var(--blue-light); border: 1px solid var(--blue-mid); }
+  .analogy-green { background: var(--green-light); border: 1px solid var(--green-mid); }
+  .analogy-orange { background: var(--orange-light); border: 1px solid var(--orange-mid); }
+  .analogy-purple { background: var(--purple-light); border: 1px solid var(--purple-mid); }
+  .analogy .emoji { font-size: 22px; flex-shrink: 0; }
+  .analogy strong { display: block; margin-bottom: 3px; font-weight: 600; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    background: var(--code-bg);
+    border-radius: var(--radius-sm);
+    padding: 20px 24px;
+    margin: 14px 0;
+    overflow-x: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--code-text);
+    position: relative;
+  }
+  .code-wrap .lang-badge {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.3);
+  }
+  .kw { color: var(--code-kw); }
+  .fn { color: var(--code-fn); }
+  .st { color: var(--code-str); }
+  .nm { color: var(--code-num); }
+  .cm { color: var(--code-cmt); font-style: italic; }
+  .hl { background: rgba(255,255,255,.07); display: block; margin: 0 -24px; padding: 0 24px; }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 18px 24px;
+    text-align: center;
+    margin: 16px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.05rem;
+    letter-spacing: .03em;
+  }
+  .formula-box .formula-label {
+    font-family: 'DM Sans', sans-serif;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 6px;
+  }
+  .formula-box .formula-hl { color: var(--code-str); }
+
+  /* ── STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-blue .step-num { background: var(--blue); color: #fff; }
+  .step-green .step-num { background: var(--green); color: #fff; }
+  .step-orange .step-num { background: var(--orange); color: #fff; }
+  .step-body { flex: 1; padding-top: 4px; }
+  .step-body strong { display: block; font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 2px; }
+
+  /* ── KEY TERM ── */
+  .term-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  @media (max-width: 600px) { .term-grid { grid-template-columns: 1fr; } }
+  .term {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .term-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .term-blue .term-label { color: var(--blue-dark); }
+  .term-green .term-label { color: var(--green-dark); }
+  .term-orange .term-label { color: var(--orange-dark); }
+  .term-purple .term-label { color: var(--purple); }
+
+  /* ── COMPLEXITY VISUAL ── */
+  .cplx-bar-wrap { margin: 20px 0; }
+  .cplx-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .cplx-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .cplx-bar-bg {
+    flex: 1;
+    height: 26px;
+    background: var(--paper);
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .cplx-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .fill-log { width: 18%; background: var(--green); }
+  .fill-lin { width: 38%; background: var(--blue); }
+  .fill-quad { width: 88%; background: var(--orange); }
+
+  /* ── EXERCISE CARD ── */
+  .exo-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .exo-header {
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .exo-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--white);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .exo-num.orange { background: var(--orange); }
+  .exo-meta { flex: 1; }
+  .exo-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+  .exo-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .exo-body { padding: 20px 28px; }
+
+  .corrige-toggle {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--orange-light);
+    border: none;
+    border-top: 1px solid var(--orange-mid);
+    padding: 14px 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--orange-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s;
+  }
+  .corrige-toggle:hover { background: #fde8d4; }
+  .corrige-toggle .arrow { transition: transform .25s; }
+  .corrige-toggle.open .arrow { transform: rotate(90deg); }
+
+  .corrige-body {
+    display: none;
+    padding: 20px 28px;
+    border-top: 1px solid var(--orange-mid);
+    background: #fffaf7;
+  }
+  .corrige-body.visible { display: block; }
+
+  .correction-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .correction-step .cs-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .correction-step .cs-body strong {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+  }
+  .badge-blue { background: var(--blue-light); color: var(--blue-dark); }
+  .badge-green { background: var(--green-light); color: var(--green-dark); }
+  .badge-orange { background: var(--orange-light); color: var(--orange-dark); }
+
+  p + p { margin-top: 10px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  .mt { margin-top: 14px; }
+  .mb { margin-bottom: 14px; }
+
+  /* ── DICHOTOMY VIZ ── */
+  .dicho-viz {
+    background: var(--green-light);
+    border: 1px solid var(--green-mid);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin: 14px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 12.5px;
+  }
+  .dicho-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .dicho-cell {
+    width: 42px;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+  }
+  .dc-normal { background: var(--white); border-color: var(--green-mid); color: var(--ink); }
+  .dc-active { background: var(--green); color: #fff; border-color: var(--green-dark); }
+  .dc-eliminated { background: #e8f9ef; color: #aaa; opacity: 0.4; }
+  .dc-arrow { font-size: 16px; color: var(--green-dark); margin: 0 4px; }
+  .dicho-label { font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--green-dark); margin-bottom: 4px; font-weight: 500; }
+
+  /* ── PROOF TABLE ── */
+  .proof-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  .proof-table th {
+    background: var(--purple);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+  .proof-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .proof-table tr:nth-child(even) td { background: var(--purple-light); }
+  .proof-table tr:last-child td { border-bottom: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,.45);
+    text-align: center;
+    padding: 28px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .05em;
+  }
+
+  @media print {
+    .nav-bar { display: none; }
+    .corrige-body { display: block !important; }
+    .corrige-toggle { display: none; }
+    body { font-size: 13px; }
+    .hero { padding: 28px 28px 24px; }
+    .page { padding: 24px 28px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">NSI · Première · Algorithmique</div>
+    <h1>Tris, Recherche<br>& <span>Preuve de programme</span></h1>
+    <p class="hero-sub">Fiche de révision complète — Complexité, Terminaison, Correction, Dichotomie.</p>
+    <div class="hero-tags">
+      <span class="hero-tag tag-blue">§1 Complexité O(n²)</span>
+      <span class="hero-tag tag-purple">§2 Preuve de programme</span>
+      <span class="hero-tag tag-green">§3 Recherche dichotomique</span>
+      <span class="hero-tag tag-orange">§4 Exercices corrigés</span>
+    </div>
+    <div class="warn-banner">
+      <span class="icon">⚠️</span>
+      <div>
+        <strong>Important : code non à apprendre par cœur</strong>
+        Le code du <em>tri par insertion</em> et du <em>tri par sélection</em> est toujours fourni lors des évaluations. Tu n'as pas à le mémoriser. En revanche, tu dois être capable de <strong>lire, analyser et expliquer</strong> chaque ligne de ces algorithmes.
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── NAV ── -->
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <a href="#s1" class="nav-link blue">§1 Complexité</a>
+    <a href="#s2" class="nav-link purple">§2 Preuve</a>
+    <a href="#s3" class="nav-link green">§3 Dichotomie</a>
+    <a href="#s4" class="nav-link orange">§4 Exercices</a>
+  </div>
+</nav>
+
+<main class="page">
+
+  <!-- ═══════════════════════════════════════════════════
+       SECTION 1 : COMPLEXITÉ
+  ══════════════════════════════════════════════════════ -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num num-blue">§ 01</span>
+      <h2 class="section-title">La Complexité Algorithmique</h2>
+      <span class="section-icon">📈</span>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title">🔍 C'est quoi la complexité temporelle ?</div>
+      <p>La <strong>complexité temporelle</strong> d'un algorithme, c'est simplement la façon dont <strong>le nombre d'opérations à effectuer augmente</strong> quand la taille de l'entrée (notée <em>n</em>) augmente.</p>
+      <div class="analogy analogy-blue">
+        <span class="emoji">🧹</span>
+        <div>
+          <strong>Analogie du ménage</strong>
+          Imagine que tu dois ranger une chambre de <em>n</em> objets. Si ranger 10 objets te prend 10 minutes, combien de temps pour 100 objets ? Si tu dois comparer chaque objet avec chacun des autres, ça explose très vite : c'est la complexité quadratique !
+        </div>
+      </div>
+      <p>On note la complexité avec la notation <strong>O( )</strong> (appelée "Grand O"). Elle décrit le comportement dans le cas le pire, en ignorant les constantes et les détails mineurs — seul le terme qui <em>grandit le plus vite</em> compte.</p>
+    </div>
+
+    <div class="card blue mt">
+      <div class="card-title">🔢 Pourquoi O(n²) pour le tri par sélection et par insertion ?</div>
+      <p>Voyons ce qui se passe concrètement. Imaginons un tableau de <strong>5 éléments</strong>.</p>
+      <ul class="mt" style="margin-bottom:12px">
+        <li>Au premier passage, on examine <strong>5</strong> éléments.</li>
+        <li>Au deuxième passage, il en reste <strong>4</strong> à examiner.</li>
+        <li>Puis <strong>3</strong>, puis <strong>2</strong>, puis <strong>1</strong>.</li>
+      </ul>
+      <p>Le nombre total d'opérations est donc :</p>
+      <div class="formula-box">
+        <div class="formula-label">Nombre total de comparaisons</div>
+        n + (n−1) + (n−2) + … + 2 + 1 = <span class="formula-hl">n × (n+1) / 2</span>
+      </div>
+      <p>Pour <em>n = 100</em> éléments : 100 × 101 / 2 = <strong>5 050 opérations</strong>. Pour <em>n = 1 000</em> : déjà <strong>500 500 opérations</strong>. Le nombre d'opérations est <strong>proportionnel à n²</strong>.</p>
+      <div class="analogy analogy-blue">
+        <span class="emoji">📐</span>
+        <div>
+          <strong>La règle du Grand O</strong>
+          Dans <em>n(n+1)/2</em>, quand <em>n</em> est très grand, le terme dominant est <em>n²</em> (le reste est négligeable). On dit donc que la complexité est <strong>O(n²)</strong> — "quadratique". Si on double la taille du tableau, le temps de calcul est multiplié par <strong>4</strong> !
+        </div>
+      </div>
+    </div>
+
+    <div class="card blue mt">
+      <div class="card-title">📊 Comparaison des complexités (pour n = 1000)</div>
+      <div class="cplx-bar-wrap">
+        <div class="cplx-row">
+          <span class="cplx-label">O(log n)</span>
+          <div class="cplx-bar-bg">
+            <div class="cplx-bar-fill fill-log">≈ 10 opérations</div>
+          </div>
+        </div>
+        <div class="cplx-row">
+          <span class="cplx-label">O(n)</span>
+          <div class="cplx-bar-bg">
+            <div class="cplx-bar-fill fill-lin">1 000 opérations</div>
+          </div>
+        </div>
+        <div class="cplx-row">
+          <span class="cplx-label">O(n²)</span>
+          <div class="cplx-bar-bg">
+            <div class="cplx-bar-fill fill-quad">1 000 000 opérations</div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--ink-muted)">🔺 Tri par sélection et insertion = O(n²). La recherche dichotomique = O(log n), beaucoup plus rapide !</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       SECTION 2 : PREUVE DE PROGRAMME
+  ══════════════════════════════════════════════════════ -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num num-purple">§ 02</span>
+      <h2 class="section-title">La Preuve de Programme</h2>
+      <span class="section-icon">🔍</span>
+    </div>
+
+    <div class="analogy analogy-purple" style="margin-bottom:20px">
+      <span class="emoji">🕵️</span>
+      <div>
+        <strong>L'analogie du détective</strong>
+        Prouver qu'un programme est correct, c'est comme être détective : tu ne te contentes pas de regarder le résultat — tu <em>démontres</em>, étape par étape, que le code se comporte exactement comme prévu. Deux grandes questions à résoudre : est-ce que le code <strong>s'arrête</strong> ? Et est-ce que le résultat <strong>est juste</strong> ?
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card purple">
+        <div class="card-title" style="color:var(--purple)">⏹️ La Terminaison</div>
+        <p><strong>Question :</strong> "Est-ce que mon programme va s'arrêter un jour, ou va-t-il tourner en boucle indéfiniment ?"</p>
+        <p class="mt">On prouve la terminaison grâce à un <strong>variant de boucle</strong>.</p>
+        <div class="analogy analogy-purple">
+          <span class="emoji">🍬</span>
+          <div>
+            <strong>Analogie du paquet de bonbons</strong>
+            Imagine un paquet de bonbons. À chaque tour de boucle, tu en manges un. Le paquet a forcément un nombre fini de bonbons, donc tu t'arrêteras. Le variant, c'est ce "paquet" qui se vide.
+          </div>
+        </div>
+        <p><strong>Définition formelle :</strong> Un variant de boucle est une <strong>expression entière</strong> (souvent un compteur ou un écart) qui :</p>
+        <ul class="mt">
+          <li>est <strong>toujours positive ou nulle</strong> (elle a un plancher)</li>
+          <li><strong>décroît strictement</strong> à chaque itération</li>
+        </ul>
+        <p class="mt">Si ces deux conditions sont vérifiées, la boucle <strong>s'arrête forcément</strong>.</p>
+      </div>
+
+      <div class="card purple">
+        <div class="card-title" style="color:var(--purple)">✅ La Correction (ou Terminaison partielle)</div>
+        <p><strong>Question :</strong> "Quand mon programme s'arrête, est-ce que le résultat obtenu est bien le bon ?"</p>
+        <p class="mt">On prouve la correction grâce à un <strong>invariant de boucle</strong>.</p>
+        <div class="analogy analogy-purple">
+          <span class="emoji">🍎</span>
+          <div>
+            <strong>Analogie du panier de pommes</strong>
+            Imagine un panier : l'invariant, c'est la propriété "le panier ne contient que des pommes". Avant de commencer, c'est vrai (le panier est vide). À chaque étape, si tu n'ajoutes que des pommes, ça reste vrai. À la fin, tu es sûr que le panier ne contient que des pommes.
+          </div>
+        </div>
+        <p class="mt"><strong>C'est une propriété sur les variables du programme</strong>, vraie à chaque passage dans la boucle.</p>
+      </div>
+    </div>
+
+    <div class="card purple mt">
+      <div class="card-title" style="color:var(--purple)">📋 La méthode en 3 étapes (obligatoire à l'examen)</div>
+      <div class="steps">
+        <div class="step step-blue">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Initialisation</strong>
+            On vérifie que l'invariant est vrai <em>avant le premier tour de boucle</em> (typiquement juste avant que la boucle commence). C'est le cas de base.
+          </div>
+        </div>
+        <div class="step step-blue">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Hérédité / Conservation</strong>
+            On suppose que l'invariant est vrai en début d'itération (<em>au tour k</em>) et on <em>prouve</em> qu'il sera encore vrai au tour suivant (<em>tour k+1</em>). C'est le cœur de la démonstration.
+          </div>
+        </div>
+        <div class="step step-blue">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Conclusion</strong>
+            Quand la boucle se termine, on utilise à la fois l'invariant (toujours vrai) ET la condition de sortie de boucle pour conclure que le résultat final est correct.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card purple mt">
+      <div class="card-title" style="color:var(--purple)">📐 C'est quoi une "fonction discrète" dans ce contexte ?</div>
+      <p>On parle de <strong>fonction discrète</strong> pour désigner une fonction qui opère sur des <strong>nombres entiers</strong> — typiquement les indices d'un tableau, ou un compteur.</p>
+      <p class="mt">Contrairement à une fonction continue (comme une courbe lisse), une fonction discrète avance "par sauts" : elle passe de 5 à 4, de 4 à 3, etc. Le variant de boucle est toujours une telle fonction discrète : elle prend des valeurs entières, est toujours ≥ 0, et <strong>diminue d'au moins 1 à chaque itération</strong>.</p>
+      <div class="analogy analogy-purple">
+        <span class="emoji">🎯</span>
+        <div>
+          <strong>Exemple concret :</strong> dans une boucle <code>while gauche &lt; droite</code>, la quantité <em>(droite − gauche)</em> est une fonction discrète. Elle est entière, positive, et diminue à chaque tour. C'est donc un excellent variant de boucle.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       SECTION 3 : RECHERCHE DICHOTOMIQUE
+  ══════════════════════════════════════════════════════ -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num num-green">§ 03</span>
+      <h2 class="section-title">La Recherche Dichotomique</h2>
+      <span class="section-icon">🔎</span>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">💡 Le principe — le jeu du "Plus ou Moins"</div>
+      <p>La recherche dichotomique permet de trouver un élément dans un tableau <strong>trié</strong> très rapidement. Comment ? En éliminant <strong>la moitié des possibilités à chaque étape</strong>.</p>
+      <div class="analogy analogy-green">
+        <span class="emoji">📖</span>
+        <div>
+          <strong>Analogie du dictionnaire</strong>
+          Pour chercher le mot "Nuit" dans un dictionnaire, tu ne lis pas depuis la page 1. Tu ouvres au milieu, et si tu es à la lettre "R", tu sais que ton mot est dans la première moitié. Tu coupes en deux à nouveau, et ainsi de suite. En quelques étapes, tu trouves ton mot — même dans un dictionnaire de 1000 pages !
+        </div>
+      </div>
+
+      <p class="mt"><strong>Condition indispensable :</strong> le tableau doit être <strong>trié</strong> au préalable. Sans ça, la dichotomie ne fonctionne pas.</p>
+    </div>
+
+    <div class="card green mt">
+      <div class="card-title">🎯 Visualisation — Recherche de 7 dans [1, 3, 5, 7, 9, 11, 13]</div>
+      <div class="dicho-viz">
+        <div class="dicho-label">Étape 1 — Tableau complet, milieu = 7 ✓ Trouvé directement !</div>
+        <div class="dicho-row">
+          <div class="dicho-cell dc-normal">1</div>
+          <div class="dicho-cell dc-normal">3</div>
+          <div class="dicho-cell dc-normal">5</div>
+          <div class="dicho-cell dc-active">7</div>
+          <div class="dicho-cell dc-normal">9</div>
+          <div class="dicho-cell dc-normal">11</div>
+          <div class="dicho-cell dc-normal">13</div>
+        </div>
+        <div class="dicho-label" style="margin-top:14px">Exemple bis — Recherche de 11 dans [1, 3, 5, 7, 9, 11, 13]</div>
+        <div class="dicho-label">Étape 1 — milieu = 7, 11 &gt; 7 → on cherche à droite</div>
+        <div class="dicho-row">
+          <div class="dicho-cell dc-eliminated">1</div>
+          <div class="dicho-cell dc-eliminated">3</div>
+          <div class="dicho-cell dc-eliminated">5</div>
+          <div class="dicho-cell dc-eliminated">7</div>
+          <div class="dicho-cell dc-normal">9</div>
+          <div class="dicho-cell dc-normal">11</div>
+          <div class="dicho-cell dc-normal">13</div>
+          <span class="dc-arrow">→</span>
+        </div>
+        <div class="dicho-label">Étape 2 — milieu = 11 ✓ Trouvé en 2 étapes !</div>
+        <div class="dicho-row">
+          <div class="dicho-cell dc-eliminated">1</div>
+          <div class="dicho-cell dc-eliminated">3</div>
+          <div class="dicho-cell dc-eliminated">5</div>
+          <div class="dicho-cell dc-eliminated">7</div>
+          <div class="dicho-cell dc-eliminated">9</div>
+          <div class="dicho-cell dc-active">11</div>
+          <div class="dicho-cell dc-eliminated">13</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card green mt">
+      <div class="card-title">🚀 La complexité logarithmique — O(log n)</div>
+      <p>À chaque étape, on divise le problème par 2. Pour un tableau de <em>n</em> éléments, combien d'étapes au maximum ?</p>
+      <div class="formula-box">
+        <div class="formula-label">Nombre maximum d'étapes</div>
+        log₂(n) — <span class="formula-hl">Pour n = 1 000 000 éléments : seulement 20 étapes !</span>
+      </div>
+      <div class="term-grid mt">
+        <div class="term term-green">
+          <div class="term-label">Recherche séquentielle</div>
+          <p>On lit chaque élément un par un → <strong>O(n)</strong> → jusqu'à 1 000 000 comparaisons pour 1M éléments.</p>
+        </div>
+        <div class="term term-green">
+          <div class="term-label">Recherche dichotomique</div>
+          <p>On coupe en deux à chaque fois → <strong>O(log n)</strong> → seulement 20 comparaisons pour 1M éléments.</p>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <span class="lang-badge">Python</span>
+<span class="cm"># Recherche dichotomique — code à savoir lire</span>
+<span class="kw">def</span> <span class="fn">recherche_dicho</span>(tableau, cible):
+    gauche = <span class="nm">0</span>
+    droite = <span class="kw">len</span>(tableau) - <span class="nm">1</span>
+    <span class="kw">while</span> gauche &lt;= droite:
+        milieu = (gauche + droite) // <span class="nm">2</span>
+        <span class="kw">if</span> tableau[milieu] == cible:
+            <span class="kw">return</span> milieu            <span class="cm"># Trouvé !</span>
+        <span class="kw">elif</span> tableau[milieu] &lt; cible:
+            gauche = milieu + <span class="nm">1</span>     <span class="cm"># On cherche à droite</span>
+        <span class="kw">else</span>:
+            droite = milieu - <span class="nm">1</span>    <span class="cm"># On cherche à gauche</span>
+    <span class="kw">return</span> -<span class="nm">1</span>                       <span class="cm"># Non trouvé</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════
+       SECTION 4 : EXERCICES
+  ══════════════════════════════════════════════════════ -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num num-orange">§ 04</span>
+      <h2 class="section-title">3 Exercices Pratiques & Corrigés</h2>
+      <span class="section-icon">✏️</span>
+    </div>
+
+    <!-- EXO 1 -->
+    <div class="exo-card">
+      <div class="exo-header">
+        <div class="exo-num orange">1</div>
+        <div class="exo-meta">
+          <div class="exo-title">Déboguer une boucle infinie</div>
+          <div class="exo-type">Terminaison · Niveau : Facile</div>
+        </div>
+      </div>
+      <div class="exo-body">
+        <span class="badge badge-orange">Question</span>
+        <p>Le code Python ci-dessous est censé afficher tous les entiers de 1 à 10, mais il boucle indéfiniment. <strong>Identifie le bug</strong> et <strong>propose une correction</strong>.</p>
+        <div class="code-wrap">
+          <span class="lang-badge">Python</span>
+<span class="nm">i</span> = <span class="nm">1</span>
+<span class="kw">while</span> i &lt;= <span class="nm">10</span>:
+    <span class="kw">print</span>(i)
+    i = i    <span class="cm"># ← Une erreur se cache ici</span>
+        </div>
+        <p><strong>Questions :</strong></p>
+        <ul>
+          <li>Pourquoi ce code boucle-t-il indéfiniment ?</li>
+          <li>Quel serait le variant de boucle si le code était correct ?</li>
+          <li>Écris la version corrigée.</li>
+        </ul>
+      </div>
+      <button class="corrige-toggle" onclick="toggle(this)">
+        <span class="arrow">▶</span> Voir la correction détaillée
+      </button>
+      <div class="corrige-body">
+        <div class="correction-step">
+          <span class="cs-icon">🐛</span>
+          <div class="cs-body">
+            <strong>Le bug identifié</strong>
+            La ligne <code>i = i</code> n'incrémente pas la variable : elle se réassigne à elle-même. <code>i</code> reste donc toujours égal à <code>1</code>, la condition <code>i &lt;= 10</code> est toujours vraie, et la boucle ne s'arrête jamais. C'est une <strong>boucle infinie</strong>.
+          </div>
+        </div>
+        <div class="correction-step">
+          <span class="cs-icon">🔍</span>
+          <div class="cs-body">
+            <strong>Analyse du variant de boucle (si corrigé)</strong>
+            Le variant de boucle serait l'expression <strong>(10 − i)</strong>. Voici pourquoi c'est un bon variant :
+            <ul class="mt">
+              <li>Il est entier ✓</li>
+              <li>Il est positif ou nul (car <code>i</code> reste ≤ 10 pendant toute la boucle) ✓</li>
+              <li>Il diminue d'exactement 1 à chaque tour (si <code>i</code> augmente bien de 1) ✓</li>
+            </ul>
+            Donc la boucle corrigée se terminerait après exactement 10 tours.
+          </div>
+        </div>
+        <div class="correction-step">
+          <span class="cs-icon">✅</span>
+          <div class="cs-body">
+            <strong>Code corrigé</strong>
+            <div class="code-wrap">
+              <span class="lang-badge">Python</span>
+<span class="nm">i</span> = <span class="nm">1</span>
+<span class="kw">while</span> i &lt;= <span class="nm">10</span>:
+    <span class="kw">print</span>(i)
+    i = i + <span class="nm">1</span>    <span class="cm"># ← ou bien : i += 1</span>
+            </div>
+            Désormais, <code>i</code> augmente de 1 à chaque tour. Quand <code>i</code> atteint 11, la condition <code>i &lt;= 10</code> devient fausse et la boucle s'arrête. La terminaison est prouvée par le variant <strong>(10 − i)</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exo-card">
+      <div class="exo-header">
+        <div class="exo-num orange">2</div>
+        <div class="exo-meta">
+          <div class="exo-title">Prouver la terminaison de la recherche dichotomique</div>
+          <div class="exo-type">Terminaison · Variant de boucle · Niveau : Intermédiaire</div>
+        </div>
+      </div>
+      <div class="exo-body">
+        <span class="badge badge-orange">Question</span>
+        <p>Voici la recherche dichotomique :</p>
+        <div class="code-wrap">
+          <span class="lang-badge">Python</span>
+<span class="kw">def</span> <span class="fn">recherche_dicho</span>(tableau, cible):
+    gauche = <span class="nm">0</span>
+    droite = <span class="kw">len</span>(tableau) - <span class="nm">1</span>
+    <span class="kw">while</span> gauche &lt;= droite:
+        milieu = (gauche + droite) // <span class="nm">2</span>
+        <span class="kw">if</span> tableau[milieu] == cible:
+            <span class="kw">return</span> milieu
+        <span class="kw">elif</span> tableau[milieu] &lt; cible:
+            gauche = milieu + <span class="nm">1</span>
+        <span class="kw">else</span>:
+            droite = milieu - <span class="nm">1</span>
+    <span class="kw">return</span> -<span class="nm">1</span>
+        </div>
+        <p><strong>Prouve rigoureusement la terminaison</strong> de cet algorithme en identifiant et en justifiant le variant de boucle.</p>
+      </div>
+      <button class="corrige-toggle" onclick="toggle(this)">
+        <span class="arrow">▶</span> Voir la correction détaillée
+      </button>
+      <div class="corrige-body">
+        <div class="correction-step">
+          <span class="cs-icon">📌</span>
+          <div class="cs-body">
+            <strong>Étape 1 — Identifier le variant de boucle</strong>
+            On choisit comme variant la quantité : <strong>V = droite − gauche + 1</strong>. Cette expression représente le nombre d'éléments encore en jeu dans l'intervalle de recherche.
+          </div>
+        </div>
+        <div class="correction-step">
+          <span class="cs-icon">✔️</span>
+          <div class="cs-body">
+            <strong>Étape 2 — Vérifier que V est un entier positif ou nul</strong>
+            <ul>
+              <li><code>gauche</code> et <code>droite</code> sont des entiers, donc V est un entier. ✓</li>
+              <li>La boucle ne s'exécute que si <code>gauche &lt;= droite</code>, donc V = droite − gauche + 1 ≥ 1 &gt; 0 pendant toute la boucle. ✓</li>
+            </ul>
+          </div>
+        </div>
+        <div class="correction-step">
+          <span class="cs-icon">📉</span>
+          <div class="cs-body">
+            <strong>Étape 3 — Montrer que V diminue strictement à chaque tour</strong>
+            <p>On calcule <code>milieu = (gauche + droite) // 2</code>.</p>
+            <ul class="mt">
+              <li>Si <code>tableau[milieu] &lt; cible</code> : on fait <code>gauche = milieu + 1</code>. Le nouvel intervalle est [milieu+1, droite], sa taille est droite − (milieu+1) + 1 = droite − milieu. Comme <code>milieu ≥ gauche</code>, on a droite − milieu &lt; droite − gauche + 1. Donc <strong>V diminue</strong>. ✓</li>
+              <li>Si <code>tableau[milieu] &gt; cible</code> : on fait <code>droite = milieu − 1</code>. Le nouvel intervalle est [gauche, milieu−1], sa taille est (milieu−1) − gauche + 1 = milieu − gauche. Comme <code>milieu ≤ droite</code>, on a milieu − gauche &lt; droite − gauche + 1. Donc <strong>V diminue</strong>. ✓</li>
+            </ul>
+          </div>
+        </div>
+        <div class="correction-step">
+          <span class="cs-icon">🏁</span>
+          <div class="cs-body">
+            <strong>Conclusion</strong>
+            V = (droite − gauche + 1) est un entier, toujours positif ou nul pendant la boucle, et qui <strong>décroît strictement</strong> à chaque tour. C'est donc bien un <strong>variant de boucle</strong>. La boucle <code>while</code> se termine forcément. L'algorithme de recherche dichotomique est <strong>terminant</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exo-card">
+      <div class="exo-header">
+        <div class="exo-num orange">3</div>
+        <div class="exo-meta">
+          <div class="exo-title">Prouver la correction — Calcul de la somme des entiers</div>
+          <div class="exo-type">Correction · Invariant de boucle · 3 étapes · Niveau : Intermédiaire</div>
+        </div>
+      </div>
+      <div class="exo-body">
+        <span class="badge badge-orange">Question</span>
+        <p>Voici un algorithme qui calcule la somme 1 + 2 + 3 + … + n :</p>
+        <div class="code-wrap">
+          <span class="lang-badge">Python</span>
+<span class="kw">def</span> <span class="fn">somme</span>(n):
+    s = <span class="nm">0</span>
+    i = <span class="nm">1</span>
+    <span class="kw">while</span> i &lt;= n:
+        s = s + i
+        i = i + <span class="nm">1</span>
+    <span class="kw">return</span> s
+        </div>
+        <p>On propose l'invariant de boucle suivant :<br>
+        <strong>I(k) : "Au début du tour k, s contient la somme des k−1 premiers entiers, soit s = (k−1)×k/2"</strong><br>
+        (avec k = valeur de <code>i</code> au début du tour)</p>
+        <p class="mt">Prouve la correction de cet algorithme en utilisant les 3 étapes (Initialisation, Hérédité, Conclusion).</p>
+      </div>
+      <button class="corrige-toggle" onclick="toggle(this)">
+        <span class="arrow">▶</span> Voir la correction détaillée
+      </button>
+      <div class="corrige-body">
+        <table class="proof-table">
+          <thead>
+            <tr>
+              <th>Étape</th>
+              <th>Ce qu'on prouve</th>
+              <th>Démonstration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 — Initialisation</strong></td>
+              <td>I est vraie avant le premier tour (i = 1, donc k = 1).</td>
+              <td>
+                Avant la boucle : <code>s = 0</code> et <code>i = 1</code> (k = 1).<br>
+                L'invariant dit : s doit valoir (1−1)×1/2 = 0×1/2 = <strong>0</strong>.<br>
+                Or s = 0 ✓. <strong>L'invariant est initialisé.</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2 — Hérédité</strong></td>
+              <td>Si I est vraie au tour k, elle est encore vraie au tour k+1.</td>
+              <td>
+                Hypothèse : au début du tour k, s = (k−1)×k/2.<br>
+                Durant le tour : on exécute <code>s = s + i</code> avec <code>i = k</code>, donc le nouveau s vaut (k−1)×k/2 + k.<br>
+                On simplifie : k(k−1)/2 + k = k×(k−1+2)/2 = <strong>k×(k+1)/2</strong>.<br>
+                Ensuite, <code>i = i + 1</code> donne i = k+1.<br>
+                L'invariant au tour k+1 dit : s doit valoir ((k+1)−1)×(k+1)/2 = k×(k+1)/2. ✓<br>
+                <strong>L'hérédité est prouvée.</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3 — Conclusion</strong></td>
+              <td>Utiliser l'invariant + condition de sortie pour conclure.</td>
+              <td>
+                La boucle se termine quand <code>i &gt; n</code>, c'est-à-dire <code>i = n+1</code> (k = n+1).<br>
+                L'invariant dit alors : s = (n+1−1)×(n+1)/2 = <strong>n×(n+1)/2</strong>.<br>
+                Or n×(n+1)/2 est bien la formule de la somme 1 + 2 + … + n. ✓<br>
+                <strong>L'algorithme est correct : il retourne bien la somme des n premiers entiers.</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="analogy analogy-orange" style="margin-top:14px">
+          <span class="emoji">💡</span>
+          <div>
+            <strong>À retenir pour l'examen</strong>
+            Les 3 étapes sont toujours les mêmes. Pour l'hérédité, part toujours de l'hypothèse "I vraie au tour k" et montre "I vraie au tour k+1" en simulant l'exécution des instructions de la boucle à la main.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- fin §4 -->
+
+</main>
+
+<footer>
+  NSI · Première · Algorithmique — Tris, Recherche &amp; Preuve de programme &nbsp;·&nbsp; Fiche de révision
+</footer>
+
+<script>
+  function toggle(btn) {
+    btn.classList.toggle('open');
+    const body = btn.nextElementSibling;
+    body.classList.toggle('visible');
+  }
+</script>
+</body>
+</html>
